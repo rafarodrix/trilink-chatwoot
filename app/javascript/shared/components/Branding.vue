@@ -47,7 +47,10 @@ export default {
 
 <template>
   <div
-    v-if="(globalConfig.installationName || globalConfig.brandName) && !disableBranding"
+    v-if="
+      (globalConfig.installationName || globalConfig.brandName) &&
+      !disableBranding
+    "
     class="px-0 py-3 flex justify-center"
   >
     <a
