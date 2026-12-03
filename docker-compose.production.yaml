@@ -1,5 +1,3 @@
-version: '3.8'
-
 x-chatwoot-base: &base
   image: ${CHATWOOT_IMAGE_NAME:?Set approved GHCR image by digest}
   logging:
@@ -9,7 +7,28 @@ x-chatwoot-base: &base
       max-file: '3'
   env_file:
     - .env
+  environment:
+    NODE_ENV: production
+    RAILS_ENV: production
+    INSTALLATION_ENV: docker
+    FRONTEND_URL: ${FRONTEND_URL:?Configure FRONTEND_URL}
+    SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Configure SECRET_KEY_BASE}
+    DATABASE_URL: ${DATABASE_URL:?Configure DATABASE_URL}
+    REDIS_URL: ${REDIS_URL:?Configure REDIS_URL}
+    ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE:-}
+    STORAGE_BUCKET_NAME: ${STORAGE_BUCKET_NAME:-}
+    STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-}
+    STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-}
+    STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
+    STORAGE_REGION: ${STORAGE_REGION:-}
+    STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE:-}
+    ACTIVE_STORAGE_KEY_PREFIX: ${ACTIVE_STORAGE_KEY_PREFIX:-chatwoot/chatwoot-media}
+    RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    DISABLE_ENTERPRISE: ${DISABLE_ENTERPRISE:-true}
+    ENABLE_ACCOUNT_SIGNUP: ${ENABLE_ACCOUNT_SIGNUP:-false}
   restart: unless-stopped
+  stop_grace_period: 60s
   networks:
     - dokploy-network
   volumes:
@@ -19,26 +38,6 @@ services:
   migration:
     <<: *base
     restart: 'no'
-    environment:
-      NODE_ENV: production
-      RAILS_ENV: production
-      INSTALLATION_ENV: docker
-      FRONTEND_URL: ${FRONTEND_URL}
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: ${REDIS_URL}
-      ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE}
-      STORAGE_BUCKET_NAME: ${STORAGE_BUCKET_NAME}
-      STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
-      STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
-      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT}
-      STORAGE_REGION: ${STORAGE_REGION}
-      STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE}
-      ACTIVE_STORAGE_KEY_PREFIX: ${ACTIVE_STORAGE_KEY_PREFIX:-chatwoot/chatwoot-media}
-      RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      DISABLE_ENTERPRISE: ${DISABLE_ENTERPRISE:-true}
-      ENABLE_ACCOUNT_SIGNUP: ${ENABLE_ACCOUNT_SIGNUP:-false}
     entrypoint: docker/entrypoints/rails.sh
     command: ['bundle', 'exec', 'rails', 'db:chatwoot_prepare']
 
@@ -46,26 +45,6 @@ services:
     <<: *base
     ports:
       - '0.0.0.0:${CHATWOOT_WEB_PORT:-3000}:3000'
-    environment:
-      NODE_ENV: production
-      RAILS_ENV: production
-      INSTALLATION_ENV: docker
-      FRONTEND_URL: ${FRONTEND_URL}
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: ${REDIS_URL}
-      ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE}
-      STORAGE_BUCKET_NAME: ${STORAGE_BUCKET_NAME}
-      STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
-      STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
-      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT}
-      STORAGE_REGION: ${STORAGE_REGION}
-      STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE}
-      ACTIVE_STORAGE_KEY_PREFIX: ${ACTIVE_STORAGE_KEY_PREFIX:-chatwoot/chatwoot-media}
-      RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      DISABLE_ENTERPRISE: ${DISABLE_ENTERPRISE:-true}
-      ENABLE_ACCOUNT_SIGNUP: ${ENABLE_ACCOUNT_SIGNUP:-false}
     entrypoint: docker/entrypoints/rails.sh
     command: ['bundle', 'exec', 'rails', 's', '-p', '3000', '-b', '0.0.0.0']
     depends_on:
@@ -74,26 +53,6 @@ services:
 
   sidekiq:
     <<: *base
-    environment:
-      NODE_ENV: production
-      RAILS_ENV: production
-      INSTALLATION_ENV: docker
-      FRONTEND_URL: ${FRONTEND_URL}
-      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
-      DATABASE_URL: ${DATABASE_URL}
-      REDIS_URL: ${REDIS_URL}
-      ACTIVE_STORAGE_SERVICE: ${ACTIVE_STORAGE_SERVICE}
-      STORAGE_BUCKET_NAME: ${STORAGE_BUCKET_NAME}
-      STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID}
-      STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY}
-      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT}
-      STORAGE_REGION: ${STORAGE_REGION}
-      STORAGE_FORCE_PATH_STYLE: ${STORAGE_FORCE_PATH_STYLE}
-      ACTIVE_STORAGE_KEY_PREFIX: ${ACTIVE_STORAGE_KEY_PREFIX:-chatwoot/chatwoot-media}
-      RAILS_LOG_TO_STDOUT: ${RAILS_LOG_TO_STDOUT:-true}
-      LOG_LEVEL: ${LOG_LEVEL:-info}
-      DISABLE_ENTERPRISE: ${DISABLE_ENTERPRISE:-true}
-      ENABLE_ACCOUNT_SIGNUP: ${ENABLE_ACCOUNT_SIGNUP:-false}
     command: ['bundle', 'exec', 'sidekiq', '-C', 'config/sidekiq.yml']
     depends_on:
       migration:
