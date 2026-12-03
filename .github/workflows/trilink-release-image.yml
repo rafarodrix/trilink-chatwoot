@@ -51,7 +51,10 @@ jobs:
             bundle check
             vips -l foreign | grep -i gif
           ' sh "$REVISION"
-          CHATWOOT_IMAGE_NAME="$IMAGE:$REVISION" docker compose -f docker-compose.production.yaml config --quiet --no-env-resolution
+          test ! -e .env
+          touch .env
+          trap 'rm -f .env' EXIT
+          CHATWOOT_IMAGE_NAME="$IMAGE:$REVISION" docker compose -f docker-compose.production.yaml config --quiet
       - name: Publish candidate only on manual dispatch
         if: github.event_name == 'workflow_dispatch'
         shell: bash
