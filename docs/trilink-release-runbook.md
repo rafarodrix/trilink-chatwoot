@@ -37,3 +37,7 @@ Portal repository documentacao-syspro main: ChatwootClient observed string messa
 - CW08 static receiver review; sender signing, channel secrets, exposure and regression pending.
 
 Approve production only after all gates have evidence; monitor 5xx, WebSocket, queue age, database connections, disk, memory and real delivery. No production deployment or migration authorized by this runbook.
+
+## Fine tuning after production upgrade
+
+Operator reports successful production deploy and Chatwoot working; deployed SHA, image digest, backup restore and full regression evidence are not independently verified. Do not redeploy solely to apply these candidate changes. Shared Compose environment eliminates three repeated blocks; FRONTEND_URL, SECRET_KEY_BASE, DATABASE_URL and REDIS_URL must be nonempty. Existing storage settings and port mapping preserved. Stop grace period is 60s; this is not a guarantee all jobs drain. CI exercises required configuration with synthetic values only. Measure Rails/Sidekiq memory, CPU, queue latency and DB connections before changing concurrency; record baseline during normal and peak workload. No production limits changed.
