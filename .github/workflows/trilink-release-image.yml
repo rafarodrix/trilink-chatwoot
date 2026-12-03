@@ -3,13 +3,6 @@ on:
   workflow_dispatch:
   pull_request:
     branches: [develop]
-    paths:
-      - docker/Dockerfile
-      - docker-compose.production.yaml
-      - .github/workflows/trilink-release-image.yml
-      - Gemfile*
-      - package.json
-      - pnpm-lock.yaml
 permissions:
   contents: read
 concurrency:
@@ -52,9 +45,13 @@ jobs:
             vips -l foreign | grep -i gif
           ' sh "$REVISION"
           test ! -e .env
-          touch .env
+          printf "%s\n" "FRONTEND_URL=https://example.invalid" "SECRET_KEY_BASE=ci-placeholder-not-for-production" "DATABASE_URL=postgresql://ci:ci@localhost/ci" "REDIS_URL=redis://localhost:6379" > .env
           trap 'rm -f .env' EXIT
           CHATWOOT_IMAGE_NAME="$IMAGE:$REVISION" docker compose -f docker-compose.production.yaml config --quiet
+          if CHATWOOT_IMAGE_NAME="$IMAGE:$REVISION" SECRET_KEY_BASE= docker compose -f docker-compose.production.yaml config --quiet 2>/dev/null; then
+            echo "Compose accepted an empty signing secret" >&2
+            exit 1
+          fi
       - name: Publish candidate only on manual dispatch
         if: github.event_name == 'workflow_dispatch'
         shell: bash
